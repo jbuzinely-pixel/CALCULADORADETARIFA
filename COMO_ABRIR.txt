@@ -1,0 +1,6 @@
+Para abrir agora, execute este arquivo:
+D:\CALCULADORADETARIFA\ABRIR_AGORA.bat
+
+Ele abre:
+1) o workspace CALCULADORADETARIFA.code-workspace no VS Code
+2) a pagina index.html no navegador

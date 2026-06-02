@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CALCULADORADETARIFA</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="accessGate" class="access-gate">
+    <form id="loginForm" class="access-card" autocomplete="off">
+      <p class="tag">Acesso protegido</p>
+      <h2>Entrar na Calculadora</h2>
+      <p class="subtitle">Informe usuário e senha para continuar.</p>
+      <label>Usuário
+        <input id="loginUser" type="text" placeholder="Usuário" required>
+      </label>
+      <label>Senha
+        <input id="loginPass" type="password" placeholder="Senha" required>
+      </label>
+      <button type="submit">Entrar</button>
+      <p id="loginError" class="login-error"></p>
+    </form>
+  </section>
+
+  <main class="app">
+    <section class="hero">
+      <p class="tag">Sistema independente</p>
+      <h1>Calculadora de Tarifa</h1>
+      <p class="subtitle">Calcule o valor de cobrança para receber o líquido desejado cobrindo todas as taxas da maquininha.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Configuração</h2>
+      <div class="grid grid-4">
+        <label>Taxa Pix (%)
+          <input id="pix" type="number" step="0.01" value="0.99">
+          <small class="field-help">Percentual cobrado pela maquininha no Pix.</small>
+        </label>
+        <label>Taxa Débito (%)
+          <input id="debito" type="number" step="0.01" value="1.99">
+          <small class="field-help">Percentual cobrado no débito.</small>
+        </label>
+        <label>Taxa Crédito 4x (%)
+          <input id="cred4" type="number" step="0.01" value="8.99">
+          <small class="field-help">Base de taxa para parcelado.</small>
+        </label>
+        <label>Arredondamento
+          <select id="rounding">
+            <option value="auto" selected>Automático (mais próximo acima)</option>
+            <option value="none">Sem arredondamento</option>
+            <option value="90">Final ,90</option>
+            <option value="99">Final ,99</option>
+            <option value="int">Inteiro acima</option>
+            <option value="5">Múltiplo de 5 acima</option>
+            <option value="10">Múltiplo de 10 acima</option>
+          </select>
+        </label>
+        <label>Composição de referência
+          <select id="refMode">
+            <option>Pix</option>
+            <option>Débito</option>
+            <option selected>Crédito 4x</option>
+          </select>
+        </label>
+        <label>Margem mínima alvo (%)
+          <input id="margemMeta" type="number" step="0.01" value="15">
+          <small class="field-help">Lucro mínimo desejado sobre o valor cobrado.</small>
+        </label>
+        <label>Bandeira da venda
+          <select id="bandeira">
+            <option value="0" selected>Geral (sem ajuste)</option>
+            <option value="0.15">Visa (+0,15%)</option>
+            <option value="0.20">Master (+0,20%)</option>
+            <option value="0.35">Elo (+0,35%)</option>
+            <option value="0.50">American Express (+0,50%)</option>
+          </select>
+        </label>
+        <label>Aplicar regra acima de (R$)
+          <input id="highValueThreshold" type="number" step="0.01" min="0" value="100">
+          <small class="field-help">Para serviços acima desse valor, usar taxa de crédito selecionada abaixo.</small>
+        </label>
+        <label>Crédito até o limite
+          <select id="lowValueCreditMode">
+            <option value="4x" selected>Usar taxa 4x</option>
+            <option value="3x">Usar taxa 3x</option>
+            <option value="2x">Usar taxa 2x</option>
+            <option value="1x">Usar taxa 1x</option>
+          </select>
+          <small class="field-help">Regra aplicada para serviços até o valor do limite.</small>
+        </label>
+        <label>Crédito acima do limite
+          <select id="highValueCreditMode">
+            <option value="4x" selected>Manter 4x</option>
+            <option value="3x">Usar taxa 3x</option>
+            <option value="2x">Usar taxa 2x</option>
+            <option value="1x">Usar taxa 1x</option>
+          </select>
+          <small class="field-help">Estimativa proporcional da taxa de 4x para reduzir preço em valores altos.</small>
+        </label>
+      </div>
+      <p class="hint">Base de cálculo do crédito fixada em 4x para simplificar a operação.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Resultados</h2>
+      <div id="cards" class="cards"></div>
+      <div class="dual-price">
+        <article class="metric metric-wide">
+          <div class="k">Preço para anúncio</div>
+          <div id="priceAnuncio" class="v">R$ 0,00</div>
+          <div class="legend">Valor psicológico para divulgação.</div>
+        </article>
+        <article class="metric metric-wide">
+          <div class="k">Preço para balcão</div>
+          <div id="priceBalcao" class="v">R$ 0,00</div>
+          <div class="legend">Valor técnico para operação e fechamento.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Planilha de serviços (atualização 2026)</h2>
+      <div class="actions">
+        <label class="file">Importar CSV/XLSX
+          <input id="csvFile" type="file" accept=".csv,.xlsx,.xls">
+        </label>
+        <label>Reajuste 2026 (%)
+          <input id="reajuste" type="number" step="0.01" value="0">
+        </label>
+        <button id="applyReajuste">Aplicar reajuste</button>
+        <button id="exportCsv">Exportar tabela</button>
+      </div>
+      <div class="actions actions-adjust">
+        <label>Tipo de ajuste
+          <select id="ajusteTipo">
+            <option value="percent">Percentual (%)</option>
+            <option value="value">Valor fixo (R$)</option>
+          </select>
+        </label>
+        <label>Acrescentar
+          <input id="ajusteValor" type="number" step="0.01" value="0">
+        </label>
+        <button id="applyAjusteValor">Aplicar ajuste em todos</button>
+        <button id="applyPacoteSugerido">Aplicar pacote sugerido</button>
+        <button id="togglePacoteConfig">Configurar pacote</button>
+        <button id="resetAjustes">Voltar ao valor atual</button>
+      </div>
+      <div id="pacoteConfig" class="pacote-config hidden">
+        <label>Cabelo (% sobre valor atual)
+          <input id="pacoteCabeloPct" type="number" step="0.01" value="10">
+        </label>
+        <label>Unhas / Mãos e Pés (R$)
+          <input id="pacoteUnhasValor" type="number" step="0.01" value="15">
+        </label>
+        <label>Maquiagem / Sobrancelha (R$)
+          <input id="pacoteMaquiagemValor" type="number" step="0.01" value="20">
+        </label>
+        <button id="savePacoteConfig">Salvar pacote</button>
+      </div>
+      <p id="uploadMsg" class="hint"></p>
+      <div class="table-wrap">
+        <table id="servicesTable">
+          <thead>
+            <tr>
+              <th>Serviço</th>
+              <th>Valor atual</th>
+              <th>Valor projeto (editar)</th>
+              <th>Valor ajustado projeto</th>
+              <th>Taxa cobrada (ref.)</th>
+              <th>Sobrou líquido (ref.)</th>
+              <th>Líquido protegido</th>
+              <th>Pix</th>
+              <th>Débito</th>
+              <th>Crédito 4x</th>
+              <th>4x parcela</th>
+              <th>Líquido ref. (%)</th>
+              <th>Taxa ref. (%)</th>
+              <th>Valor maquininha (R$)</th>
+              <th>Resultado ref.</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

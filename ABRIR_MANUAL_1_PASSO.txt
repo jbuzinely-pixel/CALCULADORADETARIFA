@@ -1,0 +1,5 @@
+Clique duas vezes em:
+D:\CALCULADORADETARIFA\ABRIR_INDEX_AGORA.bat
+
+Se nao abrir, clique duas vezes em:
+D:\CALCULADORADETARIFA\ABRIR_INDEX_URL.url
